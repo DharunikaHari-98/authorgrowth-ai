@@ -56,6 +56,36 @@ def add_author(author):
     con.close()
 
 
+def load_demo_data():
+    """Load clearly fictional sample prospects once, for a recruiter walkthrough."""
+    sample_path = os.path.join(APP_DIR, "sample_authors.csv")
+    if not os.path.exists(sample_path):
+        return 0, "Sample dataset file was not found."
+    con = get_connection()
+    existing = con.execute(
+        "SELECT COUNT(*) FROM authors WHERE notes LIKE '[DEMO DATA]%'"
+    ).fetchone()[0]
+    if existing:
+        con.close()
+        return 0, "Sample records are already loaded. Remove the demo records from the database to reload."
+    frame = pd.read_csv(sample_path).fillna("")
+    inserted = 0
+    for _, row in frame.iterrows():
+        con.execute(
+            """INSERT INTO authors
+            (name, profile_url, language, genre, audience, notes, status, created_at, market)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (str(row["name"]), str(row["profile_url"]), str(row["language"]),
+             str(row["genre"]), str(row["audience"]), str(row["notes"]),
+             str(row["status"]), datetime.utcnow().isoformat(timespec="seconds"),
+             str(row["market"]))
+        )
+        inserted += 1
+    con.commit()
+    con.close()
+    return inserted, "Loaded synthetic demo records. These are fictional examples, not real author leads."
+
+
 def get_authors():
     con = get_connection()
     rows = con.execute("SELECT * FROM authors ORDER BY id DESC").fetchall()
@@ -158,6 +188,15 @@ with st.sidebar:
     st.subheader("AI configuration")
     st.write("Optional: set OPENAI_API_KEY, OPENAI_BASE_URL and OPENAI_MODEL in Streamlit Secrets.")
     st.caption("No API key? The app still works with editable template drafts.")
+    st.divider()
+    st.subheader("Recruiter demo")
+    if st.button("Load sample dataset", use_container_width=True):
+        count, message = load_demo_data()
+        if count:
+            st.success(f"Loaded {count} fictional sample authors.")
+            st.rerun()
+        else:
+            st.info(message)
 
 add_tab, pipeline_tab, analytics_tab, export_tab = st.tabs(
     ["＋ Add author", "◎ Pipeline", "▥ Growth analytics", "⇩ Export"]
