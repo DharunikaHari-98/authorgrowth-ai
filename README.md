@@ -24,6 +24,15 @@ The score is a simple, explainable completeness heuristic—not an AI prediction
 
 High: 75–100; Medium: 45–74; Needs research: 0–44. Scores help organise research and should not replace human judgement.
 
+## Recruiter demo
+
+1. Open the deployed app and click **Load sample dataset** in the sidebar.
+2. Explore market/language filters in **Pipeline**.
+3. Expand a fictional prospect to see its transparent research score and edit an outreach draft.
+4. Open **Growth analytics** to review the sample funnel and market distribution.
+
+The six sample records are fictional placeholders with example.com links. They are not real author leads. For a timed presentation, follow [DEMO_WALKTHROUGH.md](DEMO_WALKTHROUGH.md) for a two-minute script.
+
 ## Run locally
 
 ```bash
