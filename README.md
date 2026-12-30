@@ -1,14 +1,28 @@
 # AuthorGrowth AI
 
-A lightweight Streamlit prototype for researching potential authors and preparing personalised, human-reviewed outreach.
+A human-reviewed Streamlit workspace for organising potential audio-fiction authors and planning respectful outreach for a 0→1 creator-growth workflow.
 
 ## Features
-- Store author prospects in a local SQLite database.
-- Record language, genre, audience, public profile URL and research notes.
-- Generate personalised outreach drafts through an OpenAI-compatible chat-completions API.
-- Use a clearly labelled template fallback when no API key is configured.
-- Track prospects through Discovered, Reviewed, Contacted, Replied, Onboarded and Not a fit.
-- Export the prospect pipeline to CSV.
+
+- Add author prospects with public profile links, market, language, genre, audience and research notes.
+- Prioritise records with a transparent 0–100 research-completeness score.
+- Filter prospects by target market, language and score tier.
+- Track the pipeline: Discovered, Reviewed, Contacted, Replied, Onboarded and Not a fit.
+- Prepare editable outreach drafts using an optional OpenAI-compatible API; template fallback works without credentials.
+- View market, language, funnel and research-score analytics based only on records entered.
+- Export records and scores to CSV.
+
+## Scoring model
+
+The score is a simple, explainable completeness heuristic—not an AI prediction of author quality or likely conversion:
+- Language specified: 20 points
+- Priority market selected (France, Germany or Mexico): 20 points
+- Genre specified: 20 points
+- Public profile URL provided: 15 points
+- Audience described: 10 points
+- Research notes contain at least 30 characters: 15 points
+
+High: 75–100; Medium: 45–74; Needs research: 0–44. Scores help organise research and should not replace human judgement.
 
 ## Run locally
 
@@ -23,24 +37,23 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Enable AI-generated drafts
+## Optional AI drafts
 
-Set these environment variables before running the app:
+Configure Streamlit Secrets or environment variables:
+- `OPENAI_API_KEY`
+- `OPENAI_BASE_URL` (defaults to `https://api.openai.com/v1`)
+- `OPENAI_MODEL` (defaults to `gpt-4o-mini`)
 
-```bash
-OPENAI_API_KEY=your_key
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4o-mini
-```
-
-The app uses the OpenAI-compatible chat-completions format. Compatible providers may work by changing the base URL and model.
+Never commit API keys to GitHub. Without credentials, the app generates a clearly labelled editable template.
 
 ## Responsible use
+
 - No automated scraping, bulk messaging or platform login automation.
 - Add only information you are permitted to collect and use.
-- Review and edit every generated message.
-- Contact people only through channels and methods permitted by the platform and applicable law.
-- Do not add sensitive personal data.
+- Review and edit every draft before using it.
+- Contact people only through permitted channels and in accordance with applicable platform rules and law.
+- Do not store sensitive personal data.
 
 ## Limitations
-This is an MVP, not a production CRM. Data is stored locally in SQLite. There is no authentication, cloud sync, team access, email integration or automated source discovery.
+
+This is a demonstration MVP, not a production CRM. It has no authentication, team access, automated source discovery, email integration or cloud database. Streamlit Community Cloud's local filesystem should not be treated as durable storage; records may not persist across app restarts or redeployments. Analytics reflect only records entered into this app and are not external market estimates.
